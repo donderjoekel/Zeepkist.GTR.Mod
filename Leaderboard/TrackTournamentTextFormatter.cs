@@ -14,9 +14,13 @@ public static class TrackTournamentTextFormatter
         if (tournament == null)
             return "Track Tournament";
 
-        string heading = tournament.Type == TrackTournamentType.Weekly
-            ? "Track of the Week"
-            : "Track of the Month";
+        string heading = tournament.Type switch
+        {
+            TrackTournamentType.Weekly => "Track of the Week",
+            TrackTournamentType.Monthly => "Track of the Month",
+            TrackTournamentType.Daily => "Track of the Day",
+            _ => "Track Tournament"
+        };
         string period = FormatPeriod(tournament.Type, tournament.Slug);
         bool live = tournament.StartAt <= now && now < tournament.EndAt;
         return $"{heading}\n{period}{(live ? " (Live)" : string.Empty)}";
@@ -26,6 +30,14 @@ public static class TrackTournamentTextFormatter
     {
         if (string.IsNullOrWhiteSpace(slug))
             return string.Empty;
+
+        if (type == TrackTournamentType.Daily)
+        {
+            return DateTime.TryParseExact(slug, "yyyy-MM-dd", CultureInfo.InvariantCulture,
+                DateTimeStyles.None, out DateTime day)
+                ? day.ToString("d MMMM yyyy", CultureInfo.InvariantCulture)
+                : slug;
+        }
 
         if (type == TrackTournamentType.Weekly)
         {

@@ -43,7 +43,17 @@ public class TrackTournamentTextFormatterTests
                 Now), Now));
     }
 
+    [Fact]
+    public void FormatsLiveDailyTitle()
+    {
+        Assert.Equal(
+            "Track of the Day\n11 September 2026 (Live)",
+            TrackTournamentTextFormatter.FormatTitle(Tournament(
+                TrackTournamentType.Daily, "2026-09-11", Now, Now.AddDays(1)), Now));
+    }
+
     [Theory]
+    [InlineData(TrackTournamentType.Daily, "2026-02-30")]
     [InlineData(TrackTournamentType.Weekly, "bad-week")]
     [InlineData(TrackTournamentType.Weekly, "2026-w00")]
     [InlineData(TrackTournamentType.Monthly, "2026-13")]

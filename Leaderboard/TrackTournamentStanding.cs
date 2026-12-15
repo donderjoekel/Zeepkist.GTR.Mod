@@ -7,5 +7,6 @@ public sealed class TrackTournamentStanding
     public string SteamName { get; set; }
     public double Time { get; set; }
     public int? Medal { get; set; }
+    public string DateCreated { get; set; }
     public int Points { get; set; }
 }

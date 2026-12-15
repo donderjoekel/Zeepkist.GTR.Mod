@@ -29,7 +29,7 @@ public class GraphqlOperationContractTests
         Assert.Matches(@"fragment PersonalBestHolderFields[\s\S]*?\bmedal\b", holders);
         Assert.Matches(@"fragment WorldRecordHolderFields[\s\S]*?\bmedal\b", holders);
         Assert.Contains("medal", ReadOperation("LeaderboardPage.graphql"));
-        Assert.Matches(@"record\s*\{\s*medal\s*\}", ReadOperation("TrackTournamentLeaderboards.graphql"));
+        Assert.Matches(@"record\s*\{\s*medal\s+dateCreated\s*\}", ReadOperation("TrackTournamentLeaderboards.graphql"));
     }
 
     [Fact]
@@ -37,7 +37,7 @@ public class GraphqlOperationContractTests
     {
         string operation = ReadOperation("TrackTournamentLeaderboards.graphql");
 
-        Assert.Contains("first: 2", operation);
+        Assert.Contains("first: 3", operation);
         Assert.Contains("startAt: { lessThanOrEqualTo: $now }", operation);
         Assert.Contains("{ xxHash: { equalTo: $xxHash } }", operation);
         Assert.Contains("{ hash: { equalTo: $hash } }", operation);
