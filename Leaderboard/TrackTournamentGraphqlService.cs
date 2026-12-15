@@ -93,6 +93,7 @@ public sealed class TrackTournamentGraphqlService
                 SteamName = node.User?.SteamName,
                 Time = node.Time,
                 Medal = node.Record?.Medal,
+                DateCreated = node.Record?.DateCreated,
                 Points = node.Points
             })
             .ToList() ?? new List<TrackTournamentStanding>();
@@ -112,7 +113,7 @@ public sealed class TrackTournamentGraphqlService
         string startAt,
         string endAt)
     {
-        if (type is < (int)TrackTournamentType.Weekly or > (int)TrackTournamentType.Monthly ||
+        if (type is < (int)TrackTournamentType.Weekly or > (int)TrackTournamentType.Daily ||
             !TryParseDate(startAt, out DateTimeOffset start) ||
             !TryParseDate(endAt, out DateTimeOffset end))
         {

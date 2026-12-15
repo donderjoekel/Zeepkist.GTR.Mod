@@ -5,7 +5,8 @@ namespace TNRD.Zeepkist.GTR.Leaderboard;
 public enum TrackTournamentType
 {
     Weekly = 0,
-    Monthly = 1
+    Monthly = 1,
+    Daily = 2
 }
 
 public sealed class TrackTournamentDescriptor

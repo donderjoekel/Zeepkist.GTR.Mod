@@ -8588,12 +8588,14 @@ namespace TNRD.Zeepkist.GTR
     [global::System.CodeDom.Compiler.GeneratedCode("StrawberryShake", "14.3.0.0")]
     public partial class WatchTrackTournamentPage_TrackTournament_TrackTournamentResults_Nodes_Record_Record : global::System.IEquatable<WatchTrackTournamentPage_TrackTournament_TrackTournamentResults_Nodes_Record_Record>, IWatchTrackTournamentPage_TrackTournament_TrackTournamentResults_Nodes_Record_Record
     {
-        public WatchTrackTournamentPage_TrackTournament_TrackTournamentResults_Nodes_Record_Record(global::System.Int32? medal)
+        public WatchTrackTournamentPage_TrackTournament_TrackTournamentResults_Nodes_Record_Record(global::System.Int32? medal, global::System.String dateCreated)
         {
             Medal = medal;
+            DateCreated = dateCreated;
         }
 
         public global::System.Int32? Medal { get; }
+        public global::System.String DateCreated { get; }
 
         public virtual global::System.Boolean Equals(WatchTrackTournamentPage_TrackTournament_TrackTournamentResults_Nodes_Record_Record? other)
         {
@@ -8612,7 +8614,7 @@ namespace TNRD.Zeepkist.GTR
                 return false;
             }
 
-            return (global::System.Object.Equals(Medal, other.Medal));
+            return (global::System.Object.Equals(Medal, other.Medal)) && DateCreated.Equals(other.DateCreated);
         }
 
         public override global::System.Boolean Equals(global::System.Object? obj)
@@ -8645,6 +8647,7 @@ namespace TNRD.Zeepkist.GTR
                     hash ^= 397 * Medal.GetHashCode();
                 }
 
+                hash ^= 397 * DateCreated.GetHashCode();
                 return hash;
             }
         }
@@ -8802,6 +8805,7 @@ namespace TNRD.Zeepkist.GTR
     public partial interface IWatchTrackTournamentPage_TrackTournament_TrackTournamentResults_Nodes_Record
     {
         public global::System.Int32? Medal { get; }
+        public global::System.String DateCreated { get; }
     }
 
     [global::System.CodeDom.Compiler.GeneratedCode("StrawberryShake", "14.3.0.0")]
@@ -148506,7 +148510,7 @@ namespace TNRD.Zeepkist.GTR
     /// Represents the operation service of the GetLevelTrackTournaments GraphQL operation
     /// <code>
     /// query GetLevelTrackTournaments($xxHash: String!, $hash: String!, $now: Datetime!) {
-    ///   trackTournaments(first: 2, filter: { startAt: { lessThanOrEqualTo: $now }, level: { or: [ { xxHash: { equalTo: $xxHash } }, { and: [ { hash: { equalTo: $hash } }, { adventure: { equalTo: true } } ] } ] } }, orderBy: [ TYPE_ASC, START_AT_DESC, ID_DESC ]) {
+    ///   trackTournaments(first: 3, filter: { startAt: { lessThanOrEqualTo: $now }, level: { or: [ { xxHash: { equalTo: $xxHash } }, { and: [ { hash: { equalTo: $hash } }, { adventure: { equalTo: true } } ] } ] } }, orderBy: [ TYPE_ASC, START_AT_DESC, ID_DESC ]) {
     ///     __typename
     ///     nodes {
     ///       __typename
@@ -148639,7 +148643,7 @@ namespace TNRD.Zeepkist.GTR
             0x74,
             0x3a,
             0x20,
-            0x32,
+            0x33,
             0x2c,
             0x20,
             0x66,
@@ -148934,7 +148938,7 @@ namespace TNRD.Zeepkist.GTR
             0x20,
             0x7d
         };
-        public global::StrawberryShake.DocumentHash Hash { get; } = new global::StrawberryShake.DocumentHash("md5Hash", "24040ca07c0dc6ac49fe1da74e384f39");
+        public global::StrawberryShake.DocumentHash Hash { get; } = new global::StrawberryShake.DocumentHash("md5Hash", "fa43a2116766390e461bf1bc49d71635");
 
         public override global::System.String ToString()
         {
@@ -148950,7 +148954,7 @@ namespace TNRD.Zeepkist.GTR
     /// Represents the operation service of the GetLevelTrackTournaments GraphQL operation
     /// <code>
     /// query GetLevelTrackTournaments($xxHash: String!, $hash: String!, $now: Datetime!) {
-    ///   trackTournaments(first: 2, filter: { startAt: { lessThanOrEqualTo: $now }, level: { or: [ { xxHash: { equalTo: $xxHash } }, { and: [ { hash: { equalTo: $hash } }, { adventure: { equalTo: true } } ] } ] } }, orderBy: [ TYPE_ASC, START_AT_DESC, ID_DESC ]) {
+    ///   trackTournaments(first: 3, filter: { startAt: { lessThanOrEqualTo: $now }, level: { or: [ { xxHash: { equalTo: $xxHash } }, { and: [ { hash: { equalTo: $hash } }, { adventure: { equalTo: true } } ] } ] } }, orderBy: [ TYPE_ASC, START_AT_DESC, ID_DESC ]) {
     ///     __typename
     ///     nodes {
     ///       __typename
@@ -149045,7 +149049,7 @@ namespace TNRD.Zeepkist.GTR
     /// Represents the operation service of the GetLevelTrackTournaments GraphQL operation
     /// <code>
     /// query GetLevelTrackTournaments($xxHash: String!, $hash: String!, $now: Datetime!) {
-    ///   trackTournaments(first: 2, filter: { startAt: { lessThanOrEqualTo: $now }, level: { or: [ { xxHash: { equalTo: $xxHash } }, { and: [ { hash: { equalTo: $hash } }, { adventure: { equalTo: true } } ] } ] } }, orderBy: [ TYPE_ASC, START_AT_DESC, ID_DESC ]) {
+    ///   trackTournaments(first: 3, filter: { startAt: { lessThanOrEqualTo: $now }, level: { or: [ { xxHash: { equalTo: $xxHash } }, { and: [ { hash: { equalTo: $hash } }, { adventure: { equalTo: true } } ] } ] } }, orderBy: [ TYPE_ASC, START_AT_DESC, ID_DESC ]) {
     ///     __typename
     ///     nodes {
     ///       __typename
@@ -149087,6 +149091,7 @@ namespace TNRD.Zeepkist.GTR
     ///         record {
     ///           __typename
     ///           medal
+    ///           dateCreated
     ///         }
     ///         points
     ///         user {
@@ -149438,6 +149443,18 @@ namespace TNRD.Zeepkist.GTR
             0x61,
             0x6c,
             0x20,
+            0x64,
+            0x61,
+            0x74,
+            0x65,
+            0x43,
+            0x72,
+            0x65,
+            0x61,
+            0x74,
+            0x65,
+            0x64,
+            0x20,
             0x7d,
             0x20,
             0x70,
@@ -149493,7 +149510,7 @@ namespace TNRD.Zeepkist.GTR
             0x20,
             0x7d
         };
-        public global::StrawberryShake.DocumentHash Hash { get; } = new global::StrawberryShake.DocumentHash("md5Hash", "a9cf784a291fe99083283c764ea0c745");
+        public global::StrawberryShake.DocumentHash Hash { get; } = new global::StrawberryShake.DocumentHash("md5Hash", "67c101d48cc8cbaf10be89f4fae49ef0");
 
         public override global::System.String ToString()
         {
@@ -149526,6 +149543,7 @@ namespace TNRD.Zeepkist.GTR
     ///         record {
     ///           __typename
     ///           medal
+    ///           dateCreated
     ///         }
     ///         points
     ///         user {
@@ -149614,6 +149632,7 @@ namespace TNRD.Zeepkist.GTR
     ///         record {
     ///           __typename
     ///           medal
+    ///           dateCreated
     ///         }
     ///         points
     ///         user {
@@ -152603,7 +152622,7 @@ namespace TNRD.Zeepkist.GTR.State
             IWatchTrackTournamentPage_TrackTournament_TrackTournamentResults_Nodes_Record returnValue = default !;
             if (data?.__typename.Equals("Record", global::System.StringComparison.Ordinal) ?? false)
             {
-                returnValue = new WatchTrackTournamentPage_TrackTournament_TrackTournamentResults_Nodes_Record_Record(data.Medal);
+                returnValue = new WatchTrackTournamentPage_TrackTournament_TrackTournamentResults_Nodes_Record_Record(data.Medal, data.DateCreated ?? throw new global::System.ArgumentNullException());
             }
             else
             {
@@ -162683,7 +162702,7 @@ namespace TNRD.Zeepkist.GTR.State
             var typename = obj.Value.GetProperty("__typename").GetString();
             if (typename?.Equals("Record", global::System.StringComparison.Ordinal) ?? false)
             {
-                return new global::TNRD.Zeepkist.GTR.State.RecordData(typename, medal: Deserialize_Int32(global::StrawberryShake.Json.JsonElementExtensions.GetPropertyOrNull(obj, "medal")));
+                return new global::TNRD.Zeepkist.GTR.State.RecordData(typename, medal: Deserialize_Int32(global::StrawberryShake.Json.JsonElementExtensions.GetPropertyOrNull(obj, "medal")), dateCreated: Deserialize_NonNullableString(global::StrawberryShake.Json.JsonElementExtensions.GetPropertyOrNull(obj, "dateCreated")));
             }
 
             throw new global::System.NotSupportedException();

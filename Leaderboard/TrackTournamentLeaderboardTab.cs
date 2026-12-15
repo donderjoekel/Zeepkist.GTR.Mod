@@ -114,7 +114,10 @@ public abstract class TrackTournamentLeaderboardTabBase : BaseCoreLeaderboardTab
         gui.time.text = item.Time.GetFormattedTime();
         RecordMedalUi.ConfigureLeaderboard(gui.time, gui.player_name);
         RecordMedalUi.Set(gui.time, item.Medal, identity: item.SteamId);
-        gui.pointsWon.text = item.Points.ToString(CultureInfo.InvariantCulture);
+        gui.pointsWon.text = LeaderboardTextFormatter.PrefixRecordDate(
+            item.Points.ToString(CultureInfo.InvariantCulture),
+            item.DateCreated,
+            DateTimeOffset.Now);
     }
 
     private static string FormatPlayer(GUI_OnlineLeaderboardPosition gui, TrackTournamentStanding item)
