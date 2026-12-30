@@ -124,7 +124,7 @@ public abstract class TrackTournamentLeaderboardTabBase : BaseCoreLeaderboardTab
     {
         string name = LeaderboardTextFormatter.EscapeRichText(
             string.IsNullOrWhiteSpace(item.SteamName) ? "Unknown player" : item.SteamName);
-        string link = string.IsNullOrWhiteSpace(item.SteamId)
+        string link = string.IsNullOrWhiteSpace(item.SteamId) || name.StartsWith("Player #", System.StringComparison.Ordinal)
             ? name
             : $"<link=\"{item.SteamId}\">{name}</link>";
 

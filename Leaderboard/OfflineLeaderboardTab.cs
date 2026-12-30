@@ -212,7 +212,9 @@ public class OfflineLeaderboardTab : BaseSingleplayerLeaderboardTab, IDisposable
             playerMarkup = $"<link=\"{item.SteamId}\">{item.SteamName}</link>";
         }
 
-        gui.player_name.text = playerMarkup;
+        gui.player_name.text = item.SteamName?.StartsWith("Player #", System.StringComparison.Ordinal) == true
+            ? LeaderboardTextFormatter.EscapeRichText(item.SteamName)
+            : playerMarkup;
         gui.time.text = item.Time.GetFormattedTime();
         RecordMedalUi.ConfigureLeaderboard(gui.time, gui.player_name);
         RecordMedalUi.Set(gui.time, item.Medal,
