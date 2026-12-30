@@ -48,6 +48,7 @@ public abstract class TrackTournamentLeaderboardTabBase : BaseCoreLeaderboardTab
 
     protected override void OnDisable()
     {
+        LeaderboardLink.Clear(Instance);
         StopPage();
         StopTitleRefresh();
     }
@@ -110,7 +111,7 @@ public abstract class TrackTournamentLeaderboardTabBase : BaseCoreLeaderboardTab
         gui.pointsCurrent.gameObject.SetActive(false);
         gui.pointsWon.gameObject.SetActive(true);
 
-        gui.player_name.text = FormatPlayer(gui, item);
+        LeaderboardLink.Set(gui.player_name, FormatPlayer(gui, item));
         gui.time.text = item.Time.GetFormattedTime();
         RecordMedalUi.ConfigureLeaderboard(gui.time, gui.player_name);
         RecordMedalUi.Set(gui.time, item.Medal, identity: item.SteamId);
@@ -122,11 +123,8 @@ public abstract class TrackTournamentLeaderboardTabBase : BaseCoreLeaderboardTab
 
     private static string FormatPlayer(GUI_OnlineLeaderboardPosition gui, TrackTournamentStanding item)
     {
-        string name = LeaderboardTextFormatter.EscapeRichText(
+        string link = LeaderboardTextFormatter.PlayerLink(item.SteamId,
             string.IsNullOrWhiteSpace(item.SteamName) ? "Unknown player" : item.SteamName);
-        string link = string.IsNullOrWhiteSpace(item.SteamId) || name.StartsWith("Player #", System.StringComparison.Ordinal)
-            ? name
-            : $"<link=\"{item.SteamId}\">{name}</link>";
 
         if (ZeepkistNetwork.IsConnectedToGame)
         {

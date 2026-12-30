@@ -20,7 +20,6 @@ public class OnlineLeaderboardTab : BaseMultiplayerLeaderboardTab, IDisposable
 
     private IDisposable _subscription;
     private int _generation;
-    private string _title = "GTR Records";
 
     public OnlineLeaderboardTab(LeaderboardGraphqlService graphqlService)
     {
@@ -32,17 +31,17 @@ public class OnlineLeaderboardTab : BaseMultiplayerLeaderboardTab, IDisposable
 
     protected override string GetLeaderboardTitle()
     {
-        return _title;
+        return "GTR Records";
     }
 
     protected override void OnEnable()
     {
-        _title = "GTR Records";
         LoadPage(CurrentPage);
     }
 
     protected override void OnDisable()
     {
+        LeaderboardLink.Clear(Instance);
         StopPage();
     }
 
@@ -104,8 +103,8 @@ public class OnlineLeaderboardTab : BaseMultiplayerLeaderboardTab, IDisposable
             snapshot.TotalRecords,
             Instance.leaderboard_tab_positions.Count);
         UpdatePageNumber();
-        _title = LeaderboardTextFormatter.FormatTitle(snapshot.LevelName);
-        Instance.leaderboardTitle.text = _title;
+        LeaderboardLink.Set(Instance.leaderboardTitle,
+            LeaderboardTextFormatter.FormatTitle(snapshot.LevelName, snapshot.LevelXxHash));
         Draw();
     }
 
@@ -119,25 +118,19 @@ public class OnlineLeaderboardTab : BaseMultiplayerLeaderboardTab, IDisposable
         gui.position.color = PlayerManager.Instance.GetColorFromPosition(position);
         gui.favoriteButton.gameObject.SetActive(false);
 
-        string playerMarkup;
+        string playerMarkup = LeaderboardTextFormatter.PlayerLink(item.SteamId, item.SteamName);
         if (ZeepkistNetwork.LocalPlayer.SteamID.ToString() == item.SteamId)
         {
             string playerColor = ColorUtility.ToHtmlStringRGB(ZeepkistNetwork.LocalPlayer.chatColor);
-            playerMarkup = $"<color=#{playerColor}><link=\"{item.SteamId}\">{item.SteamName}</link></color>";
+            playerMarkup = $"<color=#{playerColor}>{playerMarkup}</color>";
         }
         else if (gui.thePlayer != null && gui.thePlayer.SteamID.ToString() == item.SteamId)
         {
             string playerColor = ColorUtility.ToHtmlStringRGB(gui.thePlayer.chatColor);
-            playerMarkup = $"<color=#{playerColor}><link=\"{item.SteamId}\">{item.SteamName}</link></color>";
-        }
-        else
-        {
-            playerMarkup = $"<link=\"{item.SteamId}\">{item.SteamName}</link>";
+            playerMarkup = $"<color=#{playerColor}>{playerMarkup}</color>";
         }
 
-        gui.player_name.text = item.SteamName?.StartsWith("Player #", System.StringComparison.Ordinal) == true
-            ? LeaderboardTextFormatter.EscapeRichText(item.SteamName)
-            : playerMarkup;
+        LeaderboardLink.Set(gui.player_name, playerMarkup);
         gui.time.text = item.Time.GetFormattedTime();
         RecordMedalUi.ConfigureLeaderboard(gui.time, gui.player_name);
         RecordMedalUi.Set(gui.time, item.Medal,
@@ -167,7 +160,6 @@ public class OnlineLeaderboardTab : BaseMultiplayerLeaderboardTab, IDisposable
     {
         StopPage();
         _items.Clear();
-        _title = "GTR Records";
     }
 
     public void Dispose()

@@ -25,6 +25,7 @@ fragment LeaderboardPageFields on Query {
                 steamId
             }
             level {
+                xxHash
                 levelItems(first: 1) {
                     nodes {
                         name

@@ -9,6 +9,15 @@ public class LeaderboardTextFormatterTests
     private static readonly DateTimeOffset Now = new(2026, 8, 23, 18, 0, 0, TimeSpan.Zero);
 
     [Theory]
+    [InlineData("42", "Player #123", "<link=\"https://zeepki.st/user/42\">Player #123</link>")]
+    [InlineData("42", "Racer", "<link=\"https://zeepki.st/user/42\">Racer</link>")]
+    [InlineData("", "Player #123", "Player #123")]
+    public void PlayerLinkUsesSteamIdForProfile(string steamId, string name, string expected)
+    {
+        Assert.Equal(expected, LeaderboardTextFormatter.PlayerLink(steamId, name));
+    }
+
+    [Theory]
     [InlineData(30, "just now")]
     [InlineData(60, "1 minute ago")]
     [InlineData(3599, "59 minutes ago")]
@@ -92,9 +101,13 @@ public class LeaderboardTextFormatterTests
     [Fact]
     public void FormatsEscapedTwoLineTitleAndFallback()
     {
-        Assert.Equal("GTR Records", LeaderboardTextFormatter.FormatTitle(null));
+        Assert.Equal("GTR Records", LeaderboardTextFormatter.FormatTitle(null, null));
         Assert.Equal(
             "A &lt;Level&gt; &amp; More\n<size=50%>GTR records on zeepki.st</size>",
-            LeaderboardTextFormatter.FormatTitle("A <Level> & More"));
+            LeaderboardTextFormatter.FormatTitle("A <Level> & More", null));
+        const string hash = "0123456789abcdef0123456789ABCDEF";
+        Assert.Equal(
+            $"<link=\"https://zeepki.st/level/{hash}\">A &amp; B</link>\n<size=50%>GTR records on zeepki.st</size>",
+            LeaderboardTextFormatter.FormatTitle("A & B", hash));
     }
 }
