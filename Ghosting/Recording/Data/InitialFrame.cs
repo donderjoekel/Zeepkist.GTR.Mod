@@ -92,4 +92,5 @@ public class InitialFrame
     [ProtoMember(15)] public bool RagdollState { get; set; }
     [ProtoMember(16)] public Vector3Int RagdollPosition { get; set; }
     [ProtoMember(17)] public Vector3Int RagdollRotation { get; set; }
+    [ProtoMember(18)] public int? CameraType { get; set; }
 }

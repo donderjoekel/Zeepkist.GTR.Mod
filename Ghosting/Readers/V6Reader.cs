@@ -84,7 +84,7 @@ public class V6Reader : GhostReaderBase<V6Ghost>
             }
 
             V6Ghost.Frame previousFrame = new(
-                ExpectedVersion == 8 ? (float)Newtonsoft.Json.JsonConvert.DeserializeObject<Recording.RunEvidence>(deserializedGhost.EvidenceJson).InitialTime : 0,
+                ExpectedVersion >= 8 ? (float)Newtonsoft.Json.JsonConvert.DeserializeObject<Recording.RunEvidence>(deserializedGhost.EvidenceJson).InitialTime : 0,
                 deserializedGhost.InitialFrame.Position,
                 Quaternion.Euler(deserializedGhost.InitialFrame.Rotation),
                 deserializedGhost.InitialFrame.Speed,
@@ -93,7 +93,8 @@ public class V6Reader : GhostReaderBase<V6Ghost>
                 (SoapboxFlags)(byte)deserializedGhost.InitialFrame.SoapboxFlags,
                 ragdollActive,
                 ragdollPosition,
-                ragdollRotationEuler.HasValue ? Quaternion.Euler(ragdollRotationEuler.Value) : null);
+                ragdollRotationEuler.HasValue ? Quaternion.Euler(ragdollRotationEuler.Value) : null,
+                ExpectedVersion >= 9 ? deserializedGhost.InitialFrame.CameraType : null);
 
             frames[0] = previousFrame;
             int frameIndex = 1;
@@ -134,7 +135,8 @@ public class V6Reader : GhostReaderBase<V6Ghost>
                     (SoapboxFlags)(byte)deltaFrame.SoapboxFlags,
                     ragdollActive,
                     ragdollPosition,
-                    ragdollRotationEuler.HasValue ? Quaternion.Euler(ragdollRotationEuler.Value) : null);
+                    ragdollRotationEuler.HasValue ? Quaternion.Euler(ragdollRotationEuler.Value) : null,
+                    ExpectedVersion >= 9 ? deltaFrame.CameraType ?? previousFrame.CameraType : null);
                 frames[frameIndex++] = frame;
                 previousFrame = frame;
             }

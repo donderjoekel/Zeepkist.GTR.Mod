@@ -54,6 +54,7 @@ public class GhostReaderFactory
             6 => _provider.GetRequiredService<V6Reader>(),
             7 => _provider.GetRequiredService<V7Reader>(),
             8 => _provider.GetRequiredService<V8Reader>(),
+            9 => _provider.GetRequiredService<V9Reader>(),
             _ => throw new NotSupportedException($"Version {version} is not supported.")
         };
     }

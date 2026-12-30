@@ -97,4 +97,6 @@ public class DeltaFrame
     [ProtoMember(16)] public bool RagdollState { get; set; }
     [ProtoMember(17)] public Vector3Int RagdollPosition { get; set; }
     [ProtoMember(18)] public Vector3Int RagdollRotation { get; set; }
+    // Omitted when unchanged. Zero switches back to third person.
+    [ProtoMember(19)] public int? CameraType { get; set; }
 }

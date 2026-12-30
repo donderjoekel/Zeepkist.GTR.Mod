@@ -17,8 +17,10 @@ public partial class V6Ghost
             SoapboxFlags soapboxFlags,
             bool ragdollState,
             Vector3? ragdollPosition,
-            Quaternion? ragdollRotation)
+            Quaternion? ragdollRotation,
+            int? cameraType = null)
         {
+            CameraType = cameraType;
             Time = time;
             Position = position;
             Rotation = rotation;
@@ -31,6 +33,7 @@ public partial class V6Ghost
             RagdollRotation = ragdollRotation;
         }
 
+        public int? CameraType { get; }
         public float Time { get; }
         public Vector3 Position { get; }
         public Quaternion Rotation { get; }

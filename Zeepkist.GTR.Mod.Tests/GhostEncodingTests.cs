@@ -9,6 +9,28 @@ namespace Zeepkist.GTR.Mod.Tests;
 
 public class GhostEncodingTests
 {
+    [Theory]
+    [InlineData(1, 0)]
+    [InlineData(0, 1)]
+    [InlineData(1, -1)]
+    public void V9WritesInitialCameraAndOnlyChangedDeltas(int initial, int changed)
+    {
+        var header = Header("camera", 1);
+        header.Version = 9;
+        var frames = Frames();
+        for (int i = 0; i < frames.Count; i++)
+        {
+            var frame = frames[i];
+            frame.CameraType = i == 0 ? initial : changed;
+            frames[i] = frame;
+        }
+        using var snapshot = new GhostRecorder.Snapshot(header, frames);
+        var decoded = Decode(snapshot);
+        Assert.Equal(initial, decoded.InitialFrame.CameraType);
+        Assert.Equal(changed, decoded.DeltaFrames[0].CameraType);
+        Assert.Null(decoded.DeltaFrames[1].CameraType);
+    }
+
     [Fact]
     public void Snapshot_PreservesWireFields_AndRagdollTransitionDeltas()
     {

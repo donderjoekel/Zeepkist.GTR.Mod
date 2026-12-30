@@ -83,6 +83,7 @@ public partial class GhostRecorder
                     frame.RagdollState,
                     frame.RagdollState ? ToScaledVector3Int(frame.RagdollPosition, PositionMultiplier) : new Vector3Int(),
                     frame.RagdollState ? ToScaledVector3Int(frame.RagdollRotation, RotationMultiplier) : new Vector3Int());
+                if (ghost.Version >= 9) ghost.InitialFrame.CameraType = frame.CameraType;
             }
             else
             {
@@ -112,6 +113,8 @@ public partial class GhostRecorder
                     frame.RagdollState,
                     frame.RagdollState ? ToScaledVector3Int(encodedRagdollPosition, PositionMultiplier) : new Vector3Int(),
                     frame.RagdollState ? ToScaledVector3Int(encodedRagdollRotation, RotationMultiplier) : new Vector3Int());
+                if (ghost.Version >= 9 && frame.CameraType != previousFrame.CameraType)
+                    deltaFrame.CameraType = frame.CameraType;
                 deltaFrames.Add(deltaFrame);
             }
 
