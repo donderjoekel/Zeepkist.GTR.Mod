@@ -23,6 +23,8 @@ public class ApiHttpClient
     private readonly IHttpClientFactory _httpClientFactory;
     private readonly ILogger<ApiHttpClient> _logger;
     private readonly SpainRoutingService _spainRoutingService;
+    private readonly SemaphoreSlim _colourLock = new(1, 1);
+    private volatile string _storedColour;
     private readonly SemaphoreSlim _authenticationLock = new(1, 1);
     private readonly Random _jitter = new();
     private readonly object _jitterLock = new();
@@ -51,6 +53,26 @@ public class ApiHttpClient
         foreach (byte b in authSessionTicket.Data)
             stringBuilder.AppendFormat("{0:x2}", b);
         return stringBuilder.ToString();
+    }
+
+    internal async Task UpdateColourAsync(string colour, CancellationToken token)
+    {
+        await _colourLock.WaitAsync(token);
+        try
+        {
+            if (string.IsNullOrEmpty(_storedColour) ||
+                string.Equals(_storedColour, colour, StringComparison.OrdinalIgnoreCase))
+                return;
+
+            string json = JsonConvert.SerializeObject(new { Colour = colour });
+            using var response = await PostJsonAsync("user/updateColour", json, token);
+            if (response.StatusCode == HttpStatusCode.OK && !token.IsCancellationRequested)
+                _storedColour = colour;
+        }
+        finally
+        {
+            _colourLock.Release();
+        }
     }
 
     public async UniTask<HttpResponseMessage> PostAsync(string url, object data)
@@ -133,7 +155,7 @@ public class ApiHttpClient
         };
 
         using HttpResponseMessage response = await SendPostAsync("auth/login", data, false, true, cancellationToken);
-        return await ProcessAuthenticationResponse(response);
+        return await ProcessAuthenticationResponse(response, login: true);
     }
 
     private async UniTask<bool> RefreshCore(CancellationToken cancellationToken = default)
@@ -148,7 +170,7 @@ public class ApiHttpClient
         };
 
         using HttpResponseMessage response = await SendPostAsync("auth/refresh", data, false, true, cancellationToken);
-        return await ProcessAuthenticationResponse(response);
+        return await ProcessAuthenticationResponse(response, login: false);
     }
 
     private async Task<HttpResponseMessage> SendPostAsync(
@@ -230,7 +252,7 @@ public class ApiHttpClient
         return TimeSpan.FromSeconds(Math.Pow(2, retryCount)) + TimeSpan.FromMilliseconds(jitterMilliseconds);
     }
 
-    private async UniTask<bool> ProcessAuthenticationResponse(HttpResponseMessage response)
+    private async UniTask<bool> ProcessAuthenticationResponse(HttpResponseMessage response, bool login)
     {
         if (!response.IsSuccessStatusCode)
         {
@@ -265,6 +287,8 @@ public class ApiHttpClient
                 return false;
             }
 
+            if (login)
+                _storedColour = resource.Colour;
             _accessToken = resource.AccessToken;
             _refreshToken = resource.RefreshToken;
             _accessTokenExpiry = parsedAccessExpiry;
@@ -289,6 +313,7 @@ public class ApiHttpClient
 
     private void ResetData()
     {
+        _storedColour = null;
         _accessToken = null;
         _refreshToken = null;
         _accessTokenExpiry = DateTimeOffset.MinValue;

@@ -103,10 +103,71 @@ public class RecordingUploadTests
         await Assert.ThrowsAnyAsync<OperationCanceledException>(() => upload);
     }
 
-    private static HttpResponseMessage Authentication(string token) => new(HttpStatusCode.OK)
+    [Fact]
+    public async Task LoginSeedsColourCacheAndRefreshPreservesSuccessfulUpdate()
+    {
+        int posts = 0;
+        using var transport = new Transport(async (request, _) =>
+        {
+            switch (request.RequestUri.AbsolutePath)
+            {
+                case "/auth/login": return Authentication("first", "112233ff");
+                case "/auth/refresh": return Authentication("second");
+                case "/user/updateColour":
+                    Assert.Equal("11223300", JObject.Parse(await request.Content.ReadAsStringAsync())["Colour"]);
+                    return new(++posts == 1 ? HttpStatusCode.Unauthorized : HttpStatusCode.OK);
+                default: throw new InvalidOperationException("Unexpected request");
+            }
+        });
+        var client = new ApiHttpClient(transport, NullLogger<ApiHttpClient>.Instance, new SpainRoutingService());
+        Assert.True(await client.Login());
+        await client.UpdateColourAsync("112233ff", CancellationToken.None);
+        Assert.Equal(0, posts);
+        await client.UpdateColourAsync("11223300", CancellationToken.None);
+        await client.UpdateColourAsync("11223300", CancellationToken.None);
+        Assert.Equal(2, posts);
+        Assert.True(await client.Login(force: true));
+        await client.UpdateColourAsync("11223300", CancellationToken.None);
+        Assert.Equal(3, posts);
+    }
+
+    [Fact]
+    public async Task ColourSavesWaitForOutstandingPostAndRetryFailedChanges()
+    {
+        var started = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var release = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var posted = new List<string>();
+        using var transport = new Transport(async (request, _) =>
+        {
+            if (request.RequestUri.AbsolutePath == "/auth/login")
+                return Authentication("first", "ffffffff");
+
+            posted.Add((string)JObject.Parse(await request.Content.ReadAsStringAsync())["Colour"]);
+            if (posted.Count == 1)
+            {
+                started.SetResult();
+                await release.Task;
+            }
+            return new(posted.Count == 2 ? HttpStatusCode.BadRequest : HttpStatusCode.OK);
+        });
+        var client = new ApiHttpClient(transport, NullLogger<ApiHttpClient>.Instance, new SpainRoutingService());
+        Assert.True(await client.Login());
+        var first = client.UpdateColourAsync("00abcd80", CancellationToken.None);
+        await started.Task.WaitAsync(TimeSpan.FromSeconds(5));
+        var revert = client.UpdateColourAsync("ffffffff", CancellationToken.None);
+        Assert.False(revert.IsCompleted);
+        release.SetResult();
+        await Task.WhenAll(first, revert);
+        await client.UpdateColourAsync("ffffffff", CancellationToken.None);
+        await client.UpdateColourAsync("ffffffff", CancellationToken.None);
+        Assert.Equal(new[] { "00abcd80", "ffffffff", "ffffffff" }, posted);
+    }
+
+    private static HttpResponseMessage Authentication(string token, string colour = null) => new(HttpStatusCode.OK)
     {
         Content = new StringContent(JsonConvert.SerializeObject(new AuthenticationResource
         {
+            Colour = colour,
             AccessToken = token,
             RefreshToken = "refresh",
             AccessTokenExpiry = DateTimeOffset.UtcNow.AddMinutes(10).ToUnixTimeSeconds().ToString(),
