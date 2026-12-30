@@ -74,14 +74,12 @@ public class AuthenticationService : IEagerService, IDisposable
         _session.Dispose();
     }
 
-    private void UpdateColour()
+    private async void UpdateColour()
     {
-        if (_loggedIn && !_disposed && !_loginInProgress && !_forceLoginPending)
-            UpdateColourAsync(_session.Token).Forget();
-    }
+        if (!_loggedIn || _disposed || _loginInProgress || _forceLoginPending)
+            return;
 
-    private async UniTask UpdateColourAsync(CancellationToken token)
-    {
+        var token = _session.Token;
         try
         {
             await UniTask.SwitchToMainThread(cancellationToken: token);
