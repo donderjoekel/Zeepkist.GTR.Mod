@@ -4,7 +4,6 @@ using System.Collections.Generic;
 using TNRD.Zeepkist.GTR.Ghosting.Playback;
 using TNRD.Zeepkist.GTR.GraphQL;
 using TNRD.Zeepkist.GTR.Utilities;
-using UnityEngine;
 using UnityEngine.Events;
 using ZeepSDK.Extensions;
 using ZeepSDK.External.Cysharp.Threading.Tasks;
@@ -199,15 +198,7 @@ public class OfflineLeaderboardTab : BaseSingleplayerLeaderboardTab, IDisposable
         gui.RedrawFavoriteImage();
         gui.favoriteButton.RedrawButton();
 
-        string playerMarkup = LeaderboardTextFormatter.PlayerLink(item.SteamId, item.SteamName);
-        if (PlayerManager.Instance.steamAchiever &&
-            PlayerManager.Instance.steamAchiever.GetPlayerSteamID().ToString() == item.SteamId)
-        {
-            string playerColor = ColorUtility.ToHtmlStringRGB(PlayerManager.Instance.GetChatColor());
-            playerMarkup = $"<color=#{playerColor}>{playerMarkup}</color>";
-        }
-
-        LeaderboardLink.Set(gui.player_name, playerMarkup);
+        LeaderboardLink.SetPlayer(gui, item.SteamId, item.SteamName, online: false);
         gui.time.text = item.Time.GetFormattedTime();
         RecordMedalUi.ConfigureLeaderboard(gui.time, gui.player_name);
         RecordMedalUi.Set(gui.time, item.Medal,

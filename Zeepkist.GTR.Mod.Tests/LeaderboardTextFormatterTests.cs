@@ -14,7 +14,19 @@ public class LeaderboardTextFormatterTests
     [InlineData("", "Player #123", "Player #123")]
     public void PlayerLinkUsesSteamIdForProfile(string steamId, string name, string expected)
     {
-        Assert.Equal(expected, LeaderboardTextFormatter.PlayerLink(steamId, name));
+        Assert.Equal(expected, LeaderboardTextFormatter.PlayerLink(steamId, name, out _));
+    }
+
+    [Theory]
+    [InlineData(null)]
+    [InlineData("0")]
+    [InlineData("invalid")]
+    [InlineData("18446744073709551616")]
+    public void InvalidSteamIdSkipsLookupAndEscapesName(string steamId)
+    {
+        string markup = LeaderboardTextFormatter.PlayerLink(steamId, "<Racer>", out ulong id);
+        Assert.Equal(0UL, id);
+        Assert.Equal("&lt;Racer&gt;", markup);
     }
 
     [Theory]

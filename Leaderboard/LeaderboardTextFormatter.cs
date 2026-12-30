@@ -55,10 +55,10 @@ public static class LeaderboardTextFormatter
         return TextColour.Yellow.InterpolateTo(TextColour.White, progress);
     }
 
-    public static string PlayerLink(string steamId, string steamName)
+    public static string PlayerLink(string steamId, string steamName, out ulong id)
     {
         string name = EscapeRichText(steamName);
-        if (!ulong.TryParse(steamId, NumberStyles.None, CultureInfo.InvariantCulture, out ulong id) || id == 0)
+        if (!ulong.TryParse(steamId, NumberStyles.None, CultureInfo.InvariantCulture, out id) || id == 0)
             return name;
 
         return $"<link=\"https://zeepki.st/user/{id}\">{name}</link>";

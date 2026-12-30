@@ -4,7 +4,6 @@ using System.Collections.Generic;
 using System.Globalization;
 using System.Threading;
 using TNRD.Zeepkist.GTR.Utilities;
-using UnityEngine;
 using ZeepkistClient;
 using ZeepSDK.Extensions;
 using ZeepSDK.External.Cysharp.Threading.Tasks;
@@ -111,7 +110,9 @@ public abstract class TrackTournamentLeaderboardTabBase : BaseCoreLeaderboardTab
         gui.pointsCurrent.gameObject.SetActive(false);
         gui.pointsWon.gameObject.SetActive(true);
 
-        LeaderboardLink.Set(gui.player_name, FormatPlayer(gui, item));
+        LeaderboardLink.SetPlayer(gui, item.SteamId,
+            string.IsNullOrWhiteSpace(item.SteamName) ? "Unknown player" : item.SteamName,
+            ZeepkistNetwork.IsConnectedToGame);
         gui.time.text = item.Time.GetFormattedTime();
         RecordMedalUi.ConfigureLeaderboard(gui.time, gui.player_name);
         RecordMedalUi.Set(gui.time, item.Medal, identity: item.SteamId);
@@ -119,39 +120,6 @@ public abstract class TrackTournamentLeaderboardTabBase : BaseCoreLeaderboardTab
             item.Points.ToString(CultureInfo.InvariantCulture),
             item.DateCreated,
             DateTimeOffset.Now);
-    }
-
-    private static string FormatPlayer(GUI_OnlineLeaderboardPosition gui, TrackTournamentStanding item)
-    {
-        string link = LeaderboardTextFormatter.PlayerLink(item.SteamId,
-            string.IsNullOrWhiteSpace(item.SteamName) ? "Unknown player" : item.SteamName);
-
-        if (ZeepkistNetwork.IsConnectedToGame)
-        {
-            gui.thePlayer = null;
-            if (ulong.TryParse(item.SteamId, out ulong steamId))
-                ZeepkistNetwork.TryGetPlayer(steamId, out gui.thePlayer);
-
-            if (ZeepkistNetwork.LocalPlayer.SteamID.ToString() == item.SteamId)
-            {
-                string color = ColorUtility.ToHtmlStringRGB(ZeepkistNetwork.LocalPlayer.chatColor);
-                return $"<color=#{color}>{link}</color>";
-            }
-
-            if (gui.thePlayer != null && gui.thePlayer.SteamID.ToString() == item.SteamId)
-            {
-                string color = ColorUtility.ToHtmlStringRGB(gui.thePlayer.chatColor);
-                return $"<color=#{color}>{link}</color>";
-            }
-        }
-        else if (PlayerManager.Instance.steamAchiever &&
-                 PlayerManager.Instance.steamAchiever.GetPlayerSteamID().ToString() == item.SteamId)
-        {
-            string color = ColorUtility.ToHtmlStringRGB(PlayerManager.Instance.GetChatColor());
-            return $"<color=#{color}>{link}</color>";
-        }
-
-        return link;
     }
 
     private void ScheduleTitleRefresh()

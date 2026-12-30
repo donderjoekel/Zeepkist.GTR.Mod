@@ -3,8 +3,6 @@ using TNRD.Zeepkist.GTR.UI.Medals;
 using System.Collections.Generic;
 using TNRD.Zeepkist.GTR.GraphQL;
 using TNRD.Zeepkist.GTR.Utilities;
-using UnityEngine;
-using ZeepkistClient;
 using ZeepSDK.Extensions;
 using ZeepSDK.External.Cysharp.Threading.Tasks;
 using ZeepSDK.Leaderboard.Pages;
@@ -110,27 +108,13 @@ public class OnlineLeaderboardTab : BaseMultiplayerLeaderboardTab, IDisposable
 
     private void OnDrawItem(GUI_OnlineLeaderboardPosition gui, LeaderboardRecord item, int index)
     {
-        ZeepkistNetwork.TryGetPlayer(Convert.ToUInt64(item.SteamId), out gui.thePlayer);
-
         gui.position.gameObject.SetActive(true);
         int position = item.LevelPosition ?? index + 1;
         gui.position.text = position.ToString();
         gui.position.color = PlayerManager.Instance.GetColorFromPosition(position);
         gui.favoriteButton.gameObject.SetActive(false);
 
-        string playerMarkup = LeaderboardTextFormatter.PlayerLink(item.SteamId, item.SteamName);
-        if (ZeepkistNetwork.LocalPlayer.SteamID.ToString() == item.SteamId)
-        {
-            string playerColor = ColorUtility.ToHtmlStringRGB(ZeepkistNetwork.LocalPlayer.chatColor);
-            playerMarkup = $"<color=#{playerColor}>{playerMarkup}</color>";
-        }
-        else if (gui.thePlayer != null && gui.thePlayer.SteamID.ToString() == item.SteamId)
-        {
-            string playerColor = ColorUtility.ToHtmlStringRGB(gui.thePlayer.chatColor);
-            playerMarkup = $"<color=#{playerColor}>{playerMarkup}</color>";
-        }
-
-        LeaderboardLink.Set(gui.player_name, playerMarkup);
+        LeaderboardLink.SetPlayer(gui, item.SteamId, item.SteamName, online: true);
         gui.time.text = item.Time.GetFormattedTime();
         RecordMedalUi.ConfigureLeaderboard(gui.time, gui.player_name);
         RecordMedalUi.Set(gui.time, item.Medal,
