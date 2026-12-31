@@ -36,6 +36,7 @@ public class New_ControlCar
 {
     public SoapboxCameraManager cameraManager = new();
     public InputActionScriptableObject SteerAction2 = new(), BrakeAction2 = new(), ArmsUpAction2 = new();
+    public InputActionScriptableObject Horn = new();
     public byte currentZeepkistState;
     public InputActionScriptableObject PitchAnalogAction = new();
     public InputActionScriptableObject SteerLimit10, SteerLimit20, SteerLimit30, SteerLimit40, SteerLimit50;
@@ -53,6 +54,44 @@ namespace TNRD.Zeepkist.GTR.Ghosting.Recording
         private readonly Setup _setupCar = new();
         private class Setup { public New_ControlCar cc = new(); }
         private bool GetRagdollState(New_ControlCar car) => _readyToReset.character.dead;
+
+        internal void CheckDeviceMasks()
+        {
+            var car = _setupCar.cc;
+            var brake = car.BrakeAction2.Player.player.Sources;
+            var steer = car.SteerAction2.Player.player.Sources;
+            var horn = car.Horn.Player.player.Sources;
+            StartDrivingCapture();
+            Assert.Null(TakeFrameDevices());
+            steer.Add(new(new(Rewired.ControllerType.Keyboard)));
+            SampleDriving(car);
+            Assert.Equal(1, TakeFrameDevices());
+            Assert.Equal(1, TakeFrameDevices());
+            brake.Add(new(new(Rewired.ControllerType.Joystick, typeof(Rewired.IGamepadTemplate))));
+            SampleDriving(car);
+            Assert.Equal(3, TakeFrameDevices());
+            SampleDriving(car);
+            Assert.Equal(3, TakeFrameDevices());
+            brake.Clear();
+            SampleDriving(car);
+            Assert.Equal(1, TakeFrameDevices());
+            steer.Clear();
+            SampleDriving(car);
+            Assert.Null(TakeFrameDevices());
+            Assert.Equal(DrivingDevice.Keyboard | DrivingDevice.Controller, _devices);
+
+            StartDrivingCapture();
+            Assert.Equal(DrivingDevice.None, _devices);
+            Assert.Null(TakeFrameDevices());
+            // A horn tap shorter than a physics tick still counts once.
+            horn.Add(new(new(Rewired.ControllerType.Keyboard)));
+            SampleDriving(car);
+            horn.Clear();
+            SampleDriving(car);
+            Assert.Equal(1, TakeFrameDevices());
+            Assert.Null(TakeFrameDevices());
+            Assert.Equal(DrivingDevice.Keyboard, _devices);
+        }
 
         internal void CheckDriving()
         {
@@ -87,6 +126,10 @@ namespace TNRD.Zeepkist.GTR.Ghosting.Recording
 
     public class DrivingCaptureTests
     {
+        [Fact]
+        public void TracksMixedAndHeldDevicesReleasesAndHornTaps() =>
+            new GhostRecorder(new ReadyToReset()).CheckDeviceMasks();
+
         [Fact]
         public void AccumulatesDrivingSourcesAndLocalViewChanges() =>
             new GhostRecorder(new ReadyToReset()).CheckDriving();

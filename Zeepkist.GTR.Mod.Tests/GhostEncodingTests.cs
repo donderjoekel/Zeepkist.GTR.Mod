@@ -10,6 +10,32 @@ namespace Zeepkist.GTR.Mod.Tests;
 public class GhostEncodingTests
 {
     [Theory]
+    [InlineData(null, 1, 1)]
+    [InlineData(1, 3, 1)]
+    [InlineData(3, 3, null)]
+    [InlineData(4, 4, 8)]
+    public void V9StoresHeldAndMixedDevicesOnEveryFrame(int? initial, int next, int? last)
+    {
+        var header = Header("device", 1);
+        header.Version = 9;
+        header.DeviceType = (initial ?? 0) | next | (last ?? 0);
+        var frames = Frames();
+        int?[] devices = { initial, next, last };
+        for (int i = 0; i < frames.Count; i++)
+        {
+            var frame = frames[i];
+            frame.DeviceType = devices[i];
+            frames[i] = frame;
+        }
+        using var snapshot = new GhostRecorder.Snapshot(header, frames);
+        var decoded = Decode(snapshot);
+        Assert.Equal(header.DeviceType, decoded.DeviceType);
+        Assert.Equal(initial, decoded.InitialFrame.DeviceType);
+        Assert.Equal(next, decoded.DeltaFrames[0].DeviceType);
+        Assert.Equal(last, decoded.DeltaFrames[1].DeviceType);
+    }
+
+    [Theory]
     [InlineData(1, 0)]
     [InlineData(0, 1)]
     [InlineData(1, -1)]

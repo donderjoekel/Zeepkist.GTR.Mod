@@ -173,6 +173,7 @@ public partial class GhostRecorder
                 ParkingBlockState = parkingBlockState,
                 MonorailState = monorailState,
                 CameraType = CameraType(cc),
+                DeviceType = TakeFrameDevices(),
                 RagdollState = _isRagdoll,
                 RagdollPosition = ragdollTransform.Position,
                 RagdollRotation = ragdollTransform.Rotation.eulerAngles,

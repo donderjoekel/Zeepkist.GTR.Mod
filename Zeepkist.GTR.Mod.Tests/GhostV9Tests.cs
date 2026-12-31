@@ -35,6 +35,8 @@ public class GhostV9Tests
         var frames = ((ICapturedFrames)reader.Read(wire.ToArray())).Frames;
         Assert.Equal(1, ((V6Ghost.Frame)frames.GetValue(0)).CameraType);
         Assert.Equal(0, ((V6Ghost.Frame)frames.GetValue(1)).CameraType);
+        Assert.Null(((V6Ghost.Frame)frames.GetValue(0)).DeviceType);
+        Assert.Null(((V6Ghost.Frame)frames.GetValue(1)).DeviceType);
         if (device == 3)
         {
             var expected = JObject.Parse(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Fixtures", "ghost-v9.json")));
@@ -46,5 +48,29 @@ public class GhostV9Tests
         Serializer.Serialize(unchanged, header);
         var inherited = ((ICapturedFrames)reader.Read(unchanged.ToArray())).Frames;
         Assert.Equal(1, ((V6Ghost.Frame)inherited.GetValue(1)).CameraType);
+    }
+
+    [Fact]
+    public void MissingDeviceClearsHeldInputs()
+    {
+        var fixture = JObject.Parse(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Fixtures", "ghost-v9.json")));
+        using var source = new MemoryStream(Convert.FromHexString((string)fixture["protobufHex"]));
+        var header = Serializer.Deserialize<Ghost>(source);
+        header.DeltaFrames[0].CameraType = null;
+        header.InitialFrame.DeviceType = 1;
+        var reader = new V9Reader(null, NullLogger<V9Reader>.Instance);
+        using var unchanged = new MemoryStream();
+        Serializer.Serialize(unchanged, header);
+        var inherited = ((ICapturedFrames)reader.Read(unchanged.ToArray())).Frames;
+        Assert.Null(((V6Ghost.Frame)inherited.GetValue(1)).DeviceType);
+        header.DeltaFrames[0].DeviceType = 2;
+        header.DeviceType = 3;
+        using var switched = new MemoryStream();
+        Serializer.Serialize(switched, header);
+        var changed = ((ICapturedFrames)reader.Read(switched.ToArray())).Frames;
+        Assert.Equal(1, ((V6Ghost.Frame)changed.GetValue(0)).DeviceType);
+        Assert.Equal(2, ((V6Ghost.Frame)changed.GetValue(1)).DeviceType);
+        var extended = JObject.Parse(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Fixtures", "ghost-v9-device.json")));
+        Assert.Equal((string)extended["protobufHex"], Convert.ToHexString(switched.ToArray()));
     }
 }

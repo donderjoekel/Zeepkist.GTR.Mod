@@ -6,11 +6,22 @@ namespace TNRD.Zeepkist.GTR.Ghosting.Recording;
 public partial class GhostRecorder
 {
     private DrivingDevice? _devices;
+    private DrivingDevice _heldDevices;
+    private DrivingDevice _pressedDevices;
 
     private void StartDrivingCapture()
     {
         _devices = DrivingDevice.None;
+        _heldDevices = _pressedDevices = DrivingDevice.None;
         SampleDriving(_setupCar.cc);
+    }
+
+    // Retain taps between physics frames, but never carry a released device into later frames.
+    private int? TakeFrameDevices()
+    {
+        var active = _heldDevices | _pressedDevices;
+        _pressedDevices = DrivingDevice.None;
+        return _devices.HasValue && active != DrivingDevice.None ? (int?)active : null;
     }
 
     private static int CameraType(New_ControlCar car) =>
@@ -19,6 +30,8 @@ public partial class GhostRecorder
     private void SampleDriving(New_ControlCar car)
     {
         if (_finishCaptured || !_devices.HasValue) return;
+        var previous = _heldDevices;
+        _heldDevices = DrivingDevice.None;
         if (car == null) { _devices = null; return; }
         if (GetRagdollState(car)) return;
         if (car.SteerAction2 == null || car.BrakeAction2 == null || car.ArmsUpAction2 == null)
@@ -26,10 +39,13 @@ public partial class GhostRecorder
             _devices = null;
             return;
         }
-        // Follow the game's binding fallbacks when the paraglider opens.
         Observe(car.GetSteerBasedOnCurrentState());
         Observe(car.GetDownBasedOnCurrentState());
         Observe(car.GetUpBasedOnCurrentState());
+
+        // Only count physical input, not scripted honking from HornTrigger.OnTriggerEnter blocks
+        Observe(car.Horn);
+
         if (car.currentZeepkistState == 3 && car.IsAnalogPitching())
             Observe(car.PitchAnalogAction);
 
@@ -43,6 +59,8 @@ public partial class GhostRecorder
         ObserveLimit(car.SteerLimit80);
         ObserveLimit(car.SteerLimit90);
         ObserveLimit(car.SteerLimit100);
+        _pressedDevices |= _heldDevices & ~previous;
+        _devices |= _heldDevices;
     }
 
     private void ObserveLimit(InputActionScriptableObject action)
@@ -62,7 +80,7 @@ public partial class GhostRecorder
         {
             var controller = sources[i].controller;
             if (controller == null) { _devices = null; return; }
-            _devices |= controller.type switch
+            _heldDevices |= controller.type switch
             {
                 ControllerType.Keyboard => DrivingDevice.Keyboard,
                 ControllerType.Joystick when controller.ImplementsTemplate<IRacingWheelTemplate>() => DrivingDevice.SteeringWheel,

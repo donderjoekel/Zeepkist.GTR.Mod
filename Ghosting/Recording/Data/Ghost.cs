@@ -20,5 +20,6 @@ public class Ghost
 [System.Flags]
 public enum DrivingDevice
 {
-    None = 0, Keyboard = 1, Controller = 2, SteeringWheel = 4, Other = 8
+    None = 0, Keyboard = 1, Controller = 2, SteeringWheel = 4, Other = 8,
+    All = Keyboard | Controller | SteeringWheel | Other
 }

@@ -94,7 +94,8 @@ public class V6Reader : GhostReaderBase<V6Ghost>
                 ragdollActive,
                 ragdollPosition,
                 ragdollRotationEuler.HasValue ? Quaternion.Euler(ragdollRotationEuler.Value) : null,
-                ExpectedVersion >= 9 ? deserializedGhost.InitialFrame.CameraType : null);
+                ExpectedVersion >= 9 ? deserializedGhost.InitialFrame.CameraType : null,
+                ExpectedVersion >= 9 ? deserializedGhost.InitialFrame.DeviceType : null);
 
             frames[0] = previousFrame;
             int frameIndex = 1;
@@ -136,7 +137,8 @@ public class V6Reader : GhostReaderBase<V6Ghost>
                     ragdollActive,
                     ragdollPosition,
                     ragdollRotationEuler.HasValue ? Quaternion.Euler(ragdollRotationEuler.Value) : null,
-                    ExpectedVersion >= 9 ? deltaFrame.CameraType ?? previousFrame.CameraType : null);
+                    ExpectedVersion >= 9 ? deltaFrame.CameraType ?? previousFrame.CameraType : null,
+                    ExpectedVersion >= 9 ? deltaFrame.DeviceType : null);
                 frames[frameIndex++] = frame;
                 previousFrame = frame;
             }
