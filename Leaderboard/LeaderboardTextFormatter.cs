@@ -31,12 +31,16 @@ public static class LeaderboardTextFormatter
         return $"{originalText}<br><size=50%><color={color}>{text}</color></size>";
     }
 
-    public static string FormatTitle(string levelName)
+    public static string FormatTitle(string levelName, string xxHash)
     {
         if (string.IsNullOrWhiteSpace(levelName))
             return "GTR Records";
 
-        return $"{EscapeRichText(levelName)}\n<size=50%>GTR records on zeepki.st</size>";
+        string name = EscapeRichText(levelName);
+        if (Guid.TryParseExact(xxHash, "N", out _))
+            name = $"<link=\"https://zeepki.st/level/{xxHash}\">{name}</link>";
+
+        return $"{name}\n<size=50%>GTR records on zeepki.st</size>";
     }
 
     public static string FormatAgeColor(TimeSpan age)
@@ -49,6 +53,15 @@ public static class LeaderboardTextFormatter
         double progress = (age - FadeStart).TotalSeconds / (FadeEnd - FadeStart).TotalSeconds;
 
         return TextColour.Yellow.InterpolateTo(TextColour.White, progress);
+    }
+
+    public static string PlayerLink(string steamId, string steamName, out ulong id)
+    {
+        string name = EscapeRichText(steamName);
+        if (!ulong.TryParse(steamId, NumberStyles.None, CultureInfo.InvariantCulture, out id) || id == 0)
+            return name;
+
+        return $"<link=\"https://zeepki.st/user/{id}\">{name}</link>";
     }
 
     public static string EscapeRichText(string value)

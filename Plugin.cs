@@ -41,7 +41,7 @@ using ZeepSDK.Storage;
 namespace TNRD.Zeepkist.GTR;
 
 [BepInPlugin(MyPluginInfo.PLUGIN_GUID, MyPluginInfo.PLUGIN_NAME, MyPluginInfo.PLUGIN_VERSION)]
-[BepInDependency("ZeepSDK", "2.5.1")]
+[BepInDependency("ZeepSDK", "3.0.1")]
 public class Plugin : BaseUnityPlugin
 {
     private IHost _host;
@@ -253,6 +253,7 @@ public class Plugin : BaseUnityPlugin
         services.AddTransient<V6Reader>();
         services.AddTransient<V7Reader>();
         services.AddTransient<V8Reader>();
+        services.AddTransient<V9Reader>();
         services.AddSingleton<ApiHttpClient>();
         services.AddHttpClient();
         services.AddHttpClient(SpainRoutingService.TraceClientKey, (provider, client) =>

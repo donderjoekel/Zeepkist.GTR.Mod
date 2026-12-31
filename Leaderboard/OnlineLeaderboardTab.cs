@@ -3,8 +3,6 @@ using TNRD.Zeepkist.GTR.UI.Medals;
 using System.Collections.Generic;
 using TNRD.Zeepkist.GTR.GraphQL;
 using TNRD.Zeepkist.GTR.Utilities;
-using UnityEngine;
-using ZeepkistClient;
 using ZeepSDK.Extensions;
 using ZeepSDK.External.Cysharp.Threading.Tasks;
 using ZeepSDK.Leaderboard.Pages;
@@ -20,7 +18,6 @@ public class OnlineLeaderboardTab : BaseMultiplayerLeaderboardTab, IDisposable
 
     private IDisposable _subscription;
     private int _generation;
-    private string _title = "GTR Records";
 
     public OnlineLeaderboardTab(LeaderboardGraphqlService graphqlService)
     {
@@ -32,17 +29,17 @@ public class OnlineLeaderboardTab : BaseMultiplayerLeaderboardTab, IDisposable
 
     protected override string GetLeaderboardTitle()
     {
-        return _title;
+        return "GTR Records";
     }
 
     protected override void OnEnable()
     {
-        _title = "GTR Records";
         LoadPage(CurrentPage);
     }
 
     protected override void OnDisable()
     {
+        LeaderboardLink.Clear(Instance);
         StopPage();
     }
 
@@ -104,38 +101,20 @@ public class OnlineLeaderboardTab : BaseMultiplayerLeaderboardTab, IDisposable
             snapshot.TotalRecords,
             Instance.leaderboard_tab_positions.Count);
         UpdatePageNumber();
-        _title = LeaderboardTextFormatter.FormatTitle(snapshot.LevelName);
-        Instance.leaderboardTitle.text = _title;
+        LeaderboardLink.Set(Instance.leaderboardTitle,
+            LeaderboardTextFormatter.FormatTitle(snapshot.LevelName, snapshot.LevelXxHash));
         Draw();
     }
 
     private void OnDrawItem(GUI_OnlineLeaderboardPosition gui, LeaderboardRecord item, int index)
     {
-        ZeepkistNetwork.TryGetPlayer(Convert.ToUInt64(item.SteamId), out gui.thePlayer);
-
         gui.position.gameObject.SetActive(true);
         int position = item.LevelPosition ?? index + 1;
         gui.position.text = position.ToString();
         gui.position.color = PlayerManager.Instance.GetColorFromPosition(position);
         gui.favoriteButton.gameObject.SetActive(false);
 
-        string playerMarkup;
-        if (ZeepkistNetwork.LocalPlayer.SteamID.ToString() == item.SteamId)
-        {
-            string playerColor = ColorUtility.ToHtmlStringRGB(ZeepkistNetwork.LocalPlayer.chatColor);
-            playerMarkup = $"<color=#{playerColor}><link=\"{item.SteamId}\">{item.SteamName}</link></color>";
-        }
-        else if (gui.thePlayer != null && gui.thePlayer.SteamID.ToString() == item.SteamId)
-        {
-            string playerColor = ColorUtility.ToHtmlStringRGB(gui.thePlayer.chatColor);
-            playerMarkup = $"<color=#{playerColor}><link=\"{item.SteamId}\">{item.SteamName}</link></color>";
-        }
-        else
-        {
-            playerMarkup = $"<link=\"{item.SteamId}\">{item.SteamName}</link>";
-        }
-
-        gui.player_name.text = playerMarkup;
+        LeaderboardLink.SetPlayer(gui, item.SteamId, item.SteamName, online: true);
         gui.time.text = item.Time.GetFormattedTime();
         RecordMedalUi.ConfigureLeaderboard(gui.time, gui.player_name);
         RecordMedalUi.Set(gui.time, item.Medal,
@@ -165,7 +144,6 @@ public class OnlineLeaderboardTab : BaseMultiplayerLeaderboardTab, IDisposable
     {
         StopPage();
         _items.Clear();
-        _title = "GTR Records";
     }
 
     public void Dispose()

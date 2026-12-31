@@ -104,9 +104,11 @@ public class LeaderboardGraphqlService : IDisposable
             })
             .ToList() ?? new List<LeaderboardRecord>();
 
+        var level = data?.Records?.Nodes.FirstOrDefault()?.Level;
         return new LeaderboardPageSnapshot
         {
-            LevelName = data?.Records?.Nodes.FirstOrDefault()?.Level?.LevelItems?.Nodes.FirstOrDefault()?.Name,
+            LevelName = level?.LevelItems?.Nodes.FirstOrDefault()?.Name,
+            LevelXxHash = level?.XxHash,
             TotalRecords = data?.Records?.TotalCount ?? 0,
             Records = records
         };

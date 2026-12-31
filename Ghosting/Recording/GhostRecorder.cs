@@ -76,7 +76,10 @@ public partial class GhostRecorder
             _logger.LogError("No ReadyToReset found");
         }
         if (_readyToReset != null && _setupCar != null)
+        {
             StartEvidence();
+            StartDrivingCapture();
+        }
     }
 
     public void Stop()
@@ -97,6 +100,7 @@ public partial class GhostRecorder
             return;
 
         New_ControlCar cc = _setupCar.cc;
+        SampleDriving(cc);
         _isBraking = cc.BrakeAction2.buttonHeld;
         _isHorn = cc.IsHorning();
         _isArmsUp = cc.ArmsUpAction2.buttonHeld;
@@ -168,6 +172,8 @@ public partial class GhostRecorder
                 LocalGForce = localGForce,
                 ParkingBlockState = parkingBlockState,
                 MonorailState = monorailState,
+                CameraType = CameraType(cc),
+                DeviceType = TakeFrameDevices(),
                 RagdollState = _isRagdoll,
                 RagdollPosition = ragdollTransform.Position,
                 RagdollRotation = ragdollTransform.Rotation.eulerAngles,
@@ -516,9 +522,10 @@ public partial class GhostRecorder
 
         Ghost ghost = new()
         {
-            Version = 8,
+            Version = 9,
+            DeviceType = (int?)_devices,
             SteamId = SteamClient.SteamId.Value,
-            TaggedUsername = PlayerManager.Instance.GetNameTag() + SteamClient.Name,
+            TaggedUsername = string.Empty,
             Color = ColorUtilities.ToHexString(
                 Color.HSVToRGB(
                     gameSettings.online_name_color_H,

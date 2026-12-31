@@ -1,4 +1,4 @@
-﻿using System.Collections.Generic;
+using System.Collections.Generic;
 using ProtoBuf;
 
 namespace TNRD.Zeepkist.GTR.Ghosting.Recording.Data;
@@ -14,4 +14,12 @@ public class Ghost
     [ProtoMember(6)] public string TaggedUsername { get; set; }
     [ProtoMember(7)] public string Color { get; set; }
     [ProtoMember(8)] public string EvidenceJson { get; set; }
+    [ProtoMember(9)] public int? DeviceType { get; set; }
+}
+
+[System.Flags]
+public enum DrivingDevice
+{
+    None = 0, Keyboard = 1, Controller = 2, SteeringWheel = 4, Other = 8,
+    All = Keyboard | Controller | SteeringWheel | Other
 }

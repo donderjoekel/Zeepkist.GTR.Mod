@@ -17,8 +17,12 @@ public partial class V6Ghost
             SoapboxFlags soapboxFlags,
             bool ragdollState,
             Vector3? ragdollPosition,
-            Quaternion? ragdollRotation)
+            Quaternion? ragdollRotation,
+            int? cameraType = null,
+            int? deviceType = null)
         {
+            CameraType = cameraType;
+            DeviceType = deviceType is > 0 and <= (int)Recording.Data.DrivingDevice.All ? deviceType : null;
             Time = time;
             Position = position;
             Rotation = rotation;
@@ -31,6 +35,8 @@ public partial class V6Ghost
             RagdollRotation = ragdollRotation;
         }
 
+        public int? CameraType { get; }
+        public int? DeviceType { get; }
         public float Time { get; }
         public Vector3 Position { get; }
         public Quaternion Rotation { get; }

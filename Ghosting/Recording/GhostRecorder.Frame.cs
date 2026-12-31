@@ -22,6 +22,8 @@ public partial class GhostRecorder
         public UnityEngine.Vector2 LocalGForce { get; set; }
         public bool ParkingBlockState { get; set; }
         public bool MonorailState { get; set; }
+        public int CameraType { get; set; }
+        public int? DeviceType { get; set; }
         public bool RagdollState { get; set; }
         public UnityEngine.Vector3 RagdollPosition { get; set; }
         public UnityEngine.Vector3 RagdollRotation { get; set; }

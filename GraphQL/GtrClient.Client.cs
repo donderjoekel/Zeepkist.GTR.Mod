@@ -6912,11 +6912,13 @@ namespace TNRD.Zeepkist.GTR
     [global::System.CodeDom.Compiler.GeneratedCode("StrawberryShake", "14.3.0.0")]
     public partial class WatchLeaderboardPage_Query_Records_Nodes_Level_Level : global::System.IEquatable<WatchLeaderboardPage_Query_Records_Nodes_Level_Level>, IWatchLeaderboardPage_Query_Records_Nodes_Level_Level
     {
-        public WatchLeaderboardPage_Query_Records_Nodes_Level_Level(global::TNRD.Zeepkist.GTR.IWatchLeaderboardPage_Query_Records_Nodes_Level_LevelItems levelItems)
+        public WatchLeaderboardPage_Query_Records_Nodes_Level_Level(global::System.String xxHash, global::TNRD.Zeepkist.GTR.IWatchLeaderboardPage_Query_Records_Nodes_Level_LevelItems levelItems)
         {
+            XxHash = xxHash;
             LevelItems = levelItems;
         }
 
+        public global::System.String XxHash { get; }
         /// <summary>
         /// Reads and enables pagination through a set of `LevelItem`.
         /// </summary>
@@ -6939,7 +6941,7 @@ namespace TNRD.Zeepkist.GTR
                 return false;
             }
 
-            return (LevelItems.Equals(other.LevelItems));
+            return (XxHash.Equals(other.XxHash)) && LevelItems.Equals(other.LevelItems);
         }
 
         public override global::System.Boolean Equals(global::System.Object? obj)
@@ -6967,6 +6969,7 @@ namespace TNRD.Zeepkist.GTR
             unchecked
             {
                 int hash = 5;
+                hash ^= 397 * XxHash.GetHashCode();
                 hash ^= 397 * LevelItems.GetHashCode();
                 return hash;
             }
@@ -7345,6 +7348,7 @@ namespace TNRD.Zeepkist.GTR
     [global::System.CodeDom.Compiler.GeneratedCode("StrawberryShake", "14.3.0.0")]
     public partial interface IWatchLeaderboardPage_Query_Records_Nodes_Level
     {
+        public global::System.String XxHash { get; }
         /// <summary>
         /// Reads and enables pagination through a set of `LevelItem`.
         /// </summary>
@@ -146713,6 +146717,7 @@ namespace TNRD.Zeepkist.GTR
     ///       }
     ///       level {
     ///         __typename
+    ///         xxHash
     ///         levelItems(first: 1) {
     ///           __typename
     ///           nodes {
@@ -147293,6 +147298,13 @@ namespace TNRD.Zeepkist.GTR
             0x6d,
             0x65,
             0x20,
+            0x78,
+            0x78,
+            0x48,
+            0x61,
+            0x73,
+            0x68,
+            0x20,
             0x6c,
             0x65,
             0x76,
@@ -147488,7 +147500,7 @@ namespace TNRD.Zeepkist.GTR
             0x20,
             0x7d
         };
-        public global::StrawberryShake.DocumentHash Hash { get; } = new global::StrawberryShake.DocumentHash("md5Hash", "8e85908f9da2bcc32a35e3a5e30bdce2");
+        public global::StrawberryShake.DocumentHash Hash { get; } = new global::StrawberryShake.DocumentHash("md5Hash", "1d2cb0794fbf6f2feeb2dc2a7598a5b3");
 
         public override global::System.String ToString()
         {
@@ -147523,6 +147535,7 @@ namespace TNRD.Zeepkist.GTR
     ///       }
     ///       level {
     ///         __typename
+    ///         xxHash
     ///         levelItems(first: 1) {
     ///           __typename
     ///           nodes {
@@ -147642,6 +147655,7 @@ namespace TNRD.Zeepkist.GTR
     ///       }
     ///       level {
     ///         __typename
+    ///         xxHash
     ///         levelItems(first: 1) {
     ///           __typename
     ///           nodes {
@@ -152037,7 +152051,7 @@ namespace TNRD.Zeepkist.GTR.State
             IWatchLeaderboardPage_Query_Records_Nodes_Level returnValue = default !;
             if (data?.__typename.Equals("Level", global::System.StringComparison.Ordinal) ?? false)
             {
-                returnValue = new WatchLeaderboardPage_Query_Records_Nodes_Level_Level(MapNonNullableIWatchLeaderboardPage_Query_Records_Nodes_Level_LevelItems(data.LevelItems ?? throw new global::System.ArgumentNullException(), snapshot));
+                returnValue = new WatchLeaderboardPage_Query_Records_Nodes_Level_Level(data.XxHash ?? throw new global::System.ArgumentNullException(), MapNonNullableIWatchLeaderboardPage_Query_Records_Nodes_Level_LevelItems(data.LevelItems ?? throw new global::System.ArgumentNullException(), snapshot));
             }
             else
             {
@@ -161971,10 +161985,25 @@ namespace TNRD.Zeepkist.GTR.State
             var typename = obj.Value.GetProperty("__typename").GetString();
             if (typename?.Equals("Level", global::System.StringComparison.Ordinal) ?? false)
             {
-                return new global::TNRD.Zeepkist.GTR.State.LevelData(typename, levelItems: Deserialize_NonNullableIWatchLeaderboardPage_Query_Records_Nodes_Level_LevelItems(global::StrawberryShake.Json.JsonElementExtensions.GetPropertyOrNull(obj, "levelItems")));
+                return new global::TNRD.Zeepkist.GTR.State.LevelData(typename, xxHash: Deserialize_NonNullableString(global::StrawberryShake.Json.JsonElementExtensions.GetPropertyOrNull(obj, "xxHash")), levelItems: Deserialize_NonNullableIWatchLeaderboardPage_Query_Records_Nodes_Level_LevelItems(global::StrawberryShake.Json.JsonElementExtensions.GetPropertyOrNull(obj, "levelItems")));
             }
 
             throw new global::System.NotSupportedException();
+        }
+
+        private global::System.String Deserialize_NonNullableString(global::System.Text.Json.JsonElement? obj)
+        {
+            if (!obj.HasValue)
+            {
+                throw new global::System.ArgumentNullException();
+            }
+
+            if (obj.Value.ValueKind == global::System.Text.Json.JsonValueKind.Null)
+            {
+                throw new global::System.ArgumentNullException();
+            }
+
+            return _stringParser.Parse(obj.Value.GetString()!);
         }
 
         private global::TNRD.Zeepkist.GTR.State.LevelItemsConnectionData Deserialize_NonNullableIWatchLeaderboardPage_Query_Records_Nodes_Level_LevelItems(global::System.Text.Json.JsonElement? obj)
@@ -162038,21 +162067,6 @@ namespace TNRD.Zeepkist.GTR.State
             }
 
             throw new global::System.NotSupportedException();
-        }
-
-        private global::System.String Deserialize_NonNullableString(global::System.Text.Json.JsonElement? obj)
-        {
-            if (!obj.HasValue)
-            {
-                throw new global::System.ArgumentNullException();
-            }
-
-            if (obj.Value.ValueKind == global::System.Text.Json.JsonValueKind.Null)
-            {
-                throw new global::System.ArgumentNullException();
-            }
-
-            return _stringParser.Parse(obj.Value.GetString()!);
         }
 
         private global::System.Double Deserialize_NonNullableDouble(global::System.Text.Json.JsonElement? obj)
@@ -163009,16 +163023,18 @@ namespace TNRD.Zeepkist.GTR.State
     [global::System.CodeDom.Compiler.GeneratedCode("StrawberryShake", "14.3.0.0")]
     public partial class LevelData : INodeData
     {
-        public LevelData(global::System.String __typename, global::TNRD.Zeepkist.GTR.State.LevelItemsConnectionData? levelItems = default !, global::System.Int32? id = default !)
+        public LevelData(global::System.String __typename, global::TNRD.Zeepkist.GTR.State.LevelItemsConnectionData? levelItems = default !, global::System.String? xxHash = default !, global::System.Int32? id = default !)
         {
             this.__typename = __typename ?? throw new global::System.ArgumentNullException(nameof(__typename));
             LevelItems = levelItems;
+            XxHash = xxHash;
             Id = id;
         }
 
         public global::System.String __typename { get; }
         ///<summary>Reads and enables pagination through a set of `LevelItem`.</summary>
         public global::TNRD.Zeepkist.GTR.State.LevelItemsConnectionData? LevelItems { get; }
+        public global::System.String? XxHash { get; }
         public global::System.Int32? Id { get; }
     }
 
